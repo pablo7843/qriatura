@@ -1,38 +1,46 @@
 import 'package:flutter/material.dart';
-import 'package:qr_shield/app/app_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  runApp(const QRShield());
+import 'app/app_router.dart';
+
+const supabaseUrl = 'https://posjjceqvyixaqixhuoh.supabase.co';
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvc2pqY2VxdnlpeGFxaXhodW9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyODUxMDMsImV4cCI6MjA4MDg2MTEwM30.dvVYTFrViET7jJCM4SxqL2nOLEvL1QQIUQ-FS90z0f0';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // --- INICIALIZACIÓN DE SUPABASE ---
+  await Supabase.initialize(
+    url: supabaseUrl,
+    anonKey: supabaseAnonKey,
+  );
+  // ---------------------------------
+
+  runApp(const MyApp());
 }
 
-class QRShield extends StatelessWidget {
-  const QRShield({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: "QR Shield",
-      debugShowCheckedModeBanner: false,
+      title: 'QR Shield',
       routerConfig: appRouter,
       theme: ThemeData(
-        brightness: Brightness.light,
         primaryColor: const Color(0xFF3D5AFE),
         scaffoldBackgroundColor: Colors.white,
-        fontFamily: "Poppins",
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3D5AFE),
+        textTheme: GoogleFonts.poppinsTextTheme(),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF3D5AFE),
+            textStyle: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
-          elevation: 1,
+          backgroundColor: Color(0xFF3D5AFE),
           centerTitle: true,
-          titleTextStyle: TextStyle(
-            fontFamily: "Poppins",
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
         ),
       ),
     );
