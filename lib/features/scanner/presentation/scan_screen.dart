@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import '../../shield/presentation/result_screen.dart';
+import 'package:go_router/go_router.dart';
+import '../../../styles/styles.dart';
+import '../../shield/domain/risk_level.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -9,126 +11,114 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
-class _ScanScreenState extends State<ScanScreen> {
+class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final MobileScannerController controller = MobileScannerController();
   bool scanned = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    scanned = false;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      controller.start();
+      scanned = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Escanear"),
-      ),
-      body: Stack(
-        children: [
-          MobileScanner(
-            controller: controller,
-            onDetect: (capture) {
-              if (scanned) return;
-              scanned = true;
-
-              final value = capture.barcodes.first.rawValue ?? "";
-
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ResultScreen(
-                    result: value,
-                    isSafe: _isSafe(value),
-                  ),
-                ),
-              );
+    return WillPopScope(
+      onWillPop: () async {
+        // Manejo seguro del pop en el botón físico/gesto
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.goNamed('home');
+        }
+        return false;
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Escanear"),
+          // ⬅️ FLECHA DE RETROCESO AÑADIDA
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () {
+              // Manejo seguro del pop en el botón de la AppBar
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.goNamed('home');
+              }
             },
           ),
-
-          // Overlay
-          Container(
-            color: Colors.black.withOpacity(0.45),
-          ),
-
-          // Marco del escáner
-          Center(
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.white,
-                  width: 3,
+        ),
+        body: Stack(
+          children: [
+            MobileScanner(
+              controller: controller,
+              onDetect: (capture) {
+                if (scanned) return;
+                scanned = true;
+                final value = capture.barcodes.first.rawValue ?? "";
+                context.goNamed(
+                  'result',
+                  extra: {'result': value, 'risk': getRiskLevel(value)},
+                );
+              },
+            ),
+            Container(color: Colors.black.withOpacity(0.45)),
+            Center(
+              child: Container(
+                width: 260,
+                height: 260,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white, width: 3),
                 ),
               ),
             ),
-          )
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // ============================
-  //   LÓGICA REAL DE SEGURIDAD
-  // ============================
-
-  bool _isSafe(String value) {
+  RiskLevel getRiskLevel(String value) {
     final uri = Uri.tryParse(value);
+    if (uri == null || !uri.hasScheme || !uri.hasAuthority) return RiskLevel.dangerous;
 
-    // 1. No es URL válida → peligroso
-    if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
-      return false;
-    }
-
+    final url = value.toLowerCase();
     final host = uri.host.toLowerCase();
 
-    // 2. Lista de dominios realmente seguros (solo aceptamos estos)
-    const safeDomains = [
-      "google.com",
-      "flutter.dev",
-      "example.com",
-      "animeav1.com",
-    ];
+    if (uri.scheme != 'https') return RiskLevel.dangerous;
 
-    final isTrusted = safeDomains.any((d) => host.endsWith(d));
-    if (!isTrusted) return false; // cualquier otro dominio = peligroso
+    const dangerousTlds = ['.zip', '.xyz', '.click', '.rest', '.top', '.info', '.gq', '.tk', '.ml'];
+    if (dangerousTlds.any((tld) => host.endsWith(tld))) return RiskLevel.dangerous;
 
-    // 3. Patrones típicos de phishing
-    const badPatterns = [
-      "login",
-      "verify",
-      "secure",
-      "update",
-      "confirm",
-      "gift",
-      "free",
-      "bonus",
-      "win",
-    ];
+    if (RegExp(r'[0-9]{4,}').hasMatch(host)) return RiskLevel.dangerous;
 
-    if (badPatterns.any((p) => value.toLowerCase().contains(p))) {
-      return false;
-    }
+    const criticalKeywords = ['verify-account', 'secure-login', 'reset-password', 'confirm-info', 'wallet', 'banking'];
+    if (criticalKeywords.any((p) => url.contains(p))) return RiskLevel.dangerous;
 
-    // 4. Dominios que contienen números sospechosos (como tu caso)
-    final suspiciousDomainPattern = RegExp(r"[0-9]{3,}");
-    if (suspiciousDomainPattern.hasMatch(host)) {
-      return false;
-    }
+    const warningKeywords = ['login', 'verify', 'update', 'secure', 'confirm', 'free', 'gift', 'bonus'];
+    if (warningKeywords.any((p) => url.contains(p))) return RiskLevel.warning;
 
-    // 5. Extensiones poco confiables
-    const badTLDs = [
-      ".xyz",
-      ".top",
-      ".info",
-      ".zip",
-      ".click",
-      ".rest",
-      ".cm",
-    ];
+    if (host.split('.').length > 4) return RiskLevel.warning;
+    if (host.length > 40) return RiskLevel.warning;
 
-    if (badTLDs.any((tld) => host.endsWith(tld))) {
-      return false;
-    }
-
-    // Si pasa todos los filtros → seguro
-    return true;
+    return RiskLevel.safe;
   }
 }
