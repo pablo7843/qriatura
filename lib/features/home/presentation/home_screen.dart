@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qr_shield/features/home/presentation/widgets/custom_drawer.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../styles/styles.dart';
-// Importamos el nuevo Drawer personalizado
-import 'widgets/custom_drawer.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,113 +14,152 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final supabase = Supabase.instance.client;
+  final currentUser = Supabase.instance.client.auth.currentUser;
   bool _isLoggedIn = false;
-  User? _currentUser; // Para guardar la información del usuario
+
+  // NUEVO: Variable para gestionar el estado del Future de la foto
+  late Future<String?> _photoUrlFuture;
 
   @override
   void initState() {
     super.initState();
-    _checkAuthStatus();
-    supabase.auth.onAuthStateChange.listen((data) {
-      _checkAuthStatus();
+    _checkLoginStatus();
+    // Inicializar el Future
+    _photoUrlFuture = _fetchPhotoUrl();
+  }
+
+  void _checkLoginStatus() {
+    setState(() {
+      _isLoggedIn = currentUser != null;
     });
   }
 
-  void _checkAuthStatus() {
-    final session = supabase.auth.currentSession;
-    final user = session?.user;
+  // --- FUNCIÓN REQUERIDA: Obtener la URL firmada de la foto ---
+  Future<String?> _fetchPhotoUrl() async {
+    if (!_isLoggedIn || currentUser == null) return null;
 
-    final isLoggedIn = user != null;
+    try {
+      final response = await supabase
+          .from('profiles')
+          .select('photo_url')
+          .eq('uuid', currentUser!.id)
+          .single();
 
-    if (_isLoggedIn != isLoggedIn || _currentUser != user) {
-      setState(() {
-        _isLoggedIn = isLoggedIn;
-        _currentUser = user; // Guardar el objeto User
-      });
+      final fileName = response['photo_url'] as String?;
+      if (fileName == null || fileName.isEmpty) {
+        return null;
+      }
+
+      // Obtener la URL firmada
+      final signedUrl = await supabase.storage
+          .from('avatars')
+          .createSignedUrl(fileName, 60);
+
+      return signedUrl;
+
+    } catch (e) {
+      print('Error al obtener la URL de la foto para el AppBar: $e');
+      return null;
     }
   }
+  // --------------------------------------------------------
 
-  // No necesitamos el signOut aquí, lo moveremos al Drawer
+  // NUEVO MÉTODO: Refrescar el Future de la foto
+  void _refreshPhoto() {
+    setState(() {
+      // Al actualizar esta variable, el FutureBuilder se ejecuta de nuevo.
+      _photoUrlFuture = _fetchPhotoUrl();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Definimos el GlobalKey para abrir el Drawer desde el AppBar
-    final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-    return WillPopScope(
-      onWillPop: () async => true,
-      child: Scaffold(
-        key: _scaffoldKey, // Asignamos la clave al Scaffold
-
-        // --- 1. BARRA SUPERIOR (HEADER) ---
-        appBar: AppBar(
-          automaticallyImplyLeading: false, // Desactiva el icono por defecto
-          title: Text("QR Shield", style: Styles.homeTitle.copyWith(fontSize: 22, color: Colors.white)),
-          backgroundColor: const Color(0xFF3D5AFE),
-
-          leading: IconButton(
-            icon: const Icon(Icons.menu, color: Colors.white, size: 30),
-            onPressed: () {
-              // Abrir el Drawer personalizado
-              _scaffoldKey.currentState?.openDrawer();
-            },
-          ),
-
-          actions: [
-            // --- 2. FOTO DE PERFIL (Placeholder) ---
+    return Scaffold(
+      // --- 1. APP BAR ---
+      appBar: AppBar(
+        title: const Text('QR Shield'),
+        backgroundColor: Styles.primaryColor,
+        elevation: 0,
+        actions: [
+          if (_isLoggedIn)
             Padding(
-              padding: const EdgeInsets.only(right: 15),
-              child: InkWell(
-                onTap: () {
-                  // TODO: Ir a la pantalla de Perfil
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Ir a Perfil (Pendiente)')),
+              padding: const EdgeInsets.only(right: 16.0),
+              child: FutureBuilder<String?>(
+                future: _photoUrlFuture, // <--- Usamos la variable de estado aquí
+                builder: (context, snapshot) {
+                  ImageProvider<Object>? imageProvider;
+                  Widget? childIcon;
+
+                  if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
+                    imageProvider = NetworkImage(snapshot.data!);
+                  } else if (snapshot.connectionState == ConnectionState.waiting) {
+                    childIcon = const SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                    );
+                  } else {
+                    childIcon = const Icon(Icons.person, color: Colors.white, size: 20);
+                  }
+
+                  return IconButton(
+                    icon: CircleAvatar(
+                      radius: 18,
+                      backgroundColor: Colors.white.withOpacity(0.3),
+                      backgroundImage: imageProvider,
+                      child: childIcon,
+                    ),
+                    onPressed: () async {
+                      // Al navegar al perfil, esperamos el resultado para refrescar la foto.
+                      await context.pushNamed('profile');
+
+                      // Al volver, forzamos la recarga de la foto en el AppBar.
+                      _refreshPhoto();
+                    },
                   );
                 },
-                child: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Icon(
-                    _isLoggedIn ? Icons.person : Icons.lock_open,
-                    color: const Color(0xFF3D5AFE),
-                  ),
+              ),
+            ),
+        ],
+      ),
+
+      // --- 2. DRAWER (Menú Lateral) ---
+      drawer: CustomDrawer(
+        isLoggedIn: _isLoggedIn,
+        currentUser: currentUser,
+        // PASAMOS LA FUNCIÓN DE RECARGA AL DRAWER
+        onProfileUpdated: _refreshPhoto,
+      ),
+
+      // --- 3. CUERPO PRINCIPAL ---
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'Bienvenido a QR Shield',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 20),
+
+            ElevatedButton.icon(
+              onPressed: () {
+                context.goNamed('scan');
+              },
+              icon: const Icon(Icons.qr_code_scanner, size: 30),
+              label: const Text('Escanear Código', style: TextStyle(fontSize: 18)),
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Styles.primaryColor,
+                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
             ),
           ],
         ),
-
-        // --- 3. MENÚ DESPLEGABLE LATERAL ---
-        // Usaremos el Drawer por defecto y le daremos estilos.
-        drawer: CustomDrawer(
-          isLoggedIn: _isLoggedIn,
-          currentUser: _currentUser,
-          // La navegación a Login/Register se maneja dentro del Drawer
-        ),
-
-        // --- 4. CUERPO DE LA PANTALLA ---
-        body: Container(
-          // Eliminamos el botón de escanear y el de autenticación del centro
-          // y solo dejamos el fondo de degradado para el cuerpo.
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF3D5AFE), Color(0xFF6C63FF)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: const Center(
-            // Dejamos solo el logo central (o el contenido que quieras)
-            child: Icon(
-              Icons.shield_outlined,
-              size: 180,
-              color: Colors.white54,
-            ),
-          ),
-        ),
       ),
     );
   }
-
-// Eliminamos los métodos _buildAuthenticatedButtons y _buildUnauthenticatedButton
-// ya que la lógica se mueve al Drawer.
 }
