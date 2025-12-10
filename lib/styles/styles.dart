@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class Styles {
+
+  static const Color primaryColor = Color(0xFF3D5AFE);
   // ---------- Padding ----------
   static const double screenPadding = 25.0;
 

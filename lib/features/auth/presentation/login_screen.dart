@@ -101,9 +101,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       : const Text('Iniciar Sesión'),
                 ),
                 const SizedBox(height: 20),
-                // Botón para ir a Registro
                 TextButton(
-                  onPressed: () => context.goNamed('register'), // Dirige a la nueva ruta de registro
+                  onPressed: () => context.goNamed('register'),
                   child: const Text('¿No tienes cuenta? Regístrate'),
                 ),
               ],
