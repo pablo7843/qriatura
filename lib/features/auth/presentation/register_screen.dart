@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
+import '../../../styles/styles.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -32,8 +33,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. REGISTRAR USUARIO EN SUPABASE AUTH
-      final response = await supabase.auth.signUp(
+      // REGISTRAR USUARIO EN SUPABASE AUTH
+      await supabase.auth.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
         data: {
@@ -77,26 +78,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Registro de Usuario')),
+      appBar: AppBar(
+        title: const Text('Registro de Usuario'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            context.goNamed('home');
+          },
+        ),
+      ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(30),
+          padding: const EdgeInsets.all(Styles.screenPadding),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                const SizedBox(height: 40),
+                Text(
                   "Crea una cuenta para guardar tu historial de escaneo.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: Styles.title.copyWith(fontSize: 20, color: Colors.black87),
                 ),
                 const SizedBox(height: 30),
 
+                // Campo Email
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'Correo Electrónico'),
                   keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Correo Electrónico',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.email),
+                  ),
                   validator: (value) =>
                   (value == null || value.isEmpty || !value.contains('@'))
                       ? 'Introduce un email válido.'
@@ -105,9 +120,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 15),
 
+                // Campo Nombre de Usuario
                 TextFormField(
                   controller: _usernameController,
-                  decoration: const InputDecoration(labelText: 'Nombre de Usuario'),
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre de Usuario',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.person),
+                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty || value.length < 2) {
                       return 'Introduce tu nombre.';
@@ -118,10 +138,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 15),
 
+                // Campo Contraseña
                 TextFormField(
                   controller: _passwordController,
-                  decoration: const InputDecoration(labelText: 'Contraseña'),
                   obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.lock),
+                  ),
                   validator: (value) =>
                   (value == null || value.length < 6)
                       ? 'La contraseña debe tener al menos 6 caracteres.'
@@ -130,10 +155,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 15),
 
+                // Campo Repetir Contraseña
                 TextFormField(
                   controller: _confirmPasswordController,
-                  decoration: const InputDecoration(labelText: 'Repetir Contraseña'),
                   obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Repetir Contraseña',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.lock),
+                  ),
                   validator: (value) =>
                   (value == null || value.isEmpty)
                       ? 'Confirma la contraseña.'
@@ -142,8 +172,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 30),
 
+                // Botón Registrarse
                 ElevatedButton(
                   onPressed: _isLoading ? null : _signUp,
+                  style: Styles.elevatedButton(Styles.primaryColor),
                   child: _isLoading
                       ? const SizedBox(
                     width: 20,
@@ -153,7 +185,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       strokeWidth: 2,
                     ),
                   )
-                      : const Text('Registrarse'),
+                      : const Text('Registrarse', style: TextStyle(fontSize: 16)),
                 ),
 
                 const SizedBox(height: 20),

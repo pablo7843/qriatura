@@ -16,7 +16,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final supabase = Supabase.instance.client;
   String? _username;
-  String? _photoUrl; // Ahora guarda el NOMBRE del archivo, no la URL pública
+  String? _photoUrl;
 
   File? _newPhotoFile;
   bool _isLoading = false;
@@ -27,7 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _fetchProfile();
   }
 
-  // 1. OBTENER PERFIL (Nombre y NOMBRE del archivo de la foto)
+  // OBTENER PERFIL
   Future<void> _fetchProfile() async {
     final user = supabase.auth.currentUser;
     if (user == null) return;
@@ -42,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) {
         setState(() {
           _username = response['username'] as String?;
-          _photoUrl = response['photo_url'] as String?; // Guarda el nombre del archivo
+          _photoUrl = response['photo_url'] as String?;
         });
       }
     } catch (e) {
@@ -50,11 +50,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // 2. OBTENER URL FIRMADA (Para acceso a bucket privado)
+  // OBTENER URL
   Future<String?> _getSignedUrl(String? fileName) async {
     if (fileName == null || fileName.isEmpty) return null;
     try {
-      // Genera una URL válida por 60 segundos
       final url = await supabase.storage
           .from('avatars')
           .createSignedUrl(fileName, 60);
@@ -65,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // 3. SELECCIONAR FOTO
+  // SELECCIONAR FOTO
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 50);
@@ -77,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // 4. SUBIR Y GUARDAR CAMBIOS
+  // SUBIR Y GUARDAR CAMBIOS
   Future<void> _saveChanges() async {
     if (_newPhotoFile == null) return;
 
@@ -87,7 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final user = supabase.auth.currentUser!;
       final userId = user.id;
 
-      // Paso A: Subir la imagen a Supabase Storage
+      // Subir la imagen a Supabase Storage
       final fileExtension = _newPhotoFile!.path.split('.').last;
       final fileName = '$userId.$fileExtension';
       final filePath = fileName;
@@ -97,17 +96,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           .upload(
         filePath,
         _newPhotoFile!,
-        fileOptions: const FileOptions(upsert: true), // Sobrescribe si ya existe
+        fileOptions: const FileOptions(upsert: true),
       );
 
-      // Paso B: Actualizar la tabla 'profiles' con el NOMBRE del archivo
+      // Actualizar la tabla 'profiles' con el NOMBRE del archivo
       await supabase.from('profiles').update({
-        'photo_url': fileName, // Guardamos el nombre del archivo
+        'photo_url': fileName,
       }).eq('uuid', userId);
 
       if (mounted) {
         setState(() {
-          _photoUrl = fileName; // Actualiza el estado
+          _photoUrl = fileName;
           _newPhotoFile = null;
         });
         _showSnackbar('Foto de perfil actualizada con éxito.', isError: false);
@@ -128,7 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _signOut() async {
     try {
       await supabase.auth.signOut();
-      if (mounted) context.goNamed('login');
+      if (mounted) context.goNamed('home');
     } catch (e) {
       _showSnackbar('Error al cerrar sesión.', isError: true);
     }
@@ -161,33 +160,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Sección de la Foto de Perfil (Usa FutureBuilder para URL Firmada)
             Center(
               child: Stack(
                 alignment: Alignment.bottomRight,
                 children: [
                   FutureBuilder<String?>(
-                    // Solo intentar obtener la URL firmada si no hay una foto local previsualizando
                     future: _newPhotoFile != null ? null : _getSignedUrl(_photoUrl),
                     builder: (context, snapshot) {
                       ImageProvider<Object>? imageProvider;
                       Widget? childIcon;
 
                       if (_newPhotoFile != null) {
-                        // Caso 1: Previsualización de la nueva foto local
                         imageProvider = FileImage(_newPhotoFile!);
                       } else if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
-                        // Caso 2: Foto de Supabase cargada (URL firmada)
                         imageProvider = NetworkImage(snapshot.data!);
                       } else if (_photoUrl != null && _photoUrl!.isNotEmpty && snapshot.connectionState == ConnectionState.waiting) {
-                        // Caso 3: Cargando URL firmada
                         childIcon = const SizedBox(
                             width: 40,
                             height: 40,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3)
                         );
                       } else {
-                        // Caso 4: Icono por defecto
+                        // Icono por defecto
                         childIcon = const Icon(Icons.person, size: 70, color: Colors.white);
                       }
 
@@ -220,7 +214,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 30),
 
-            // 2. Campo de Nombre de Usuario
+            // Campo de Nombre de Usuario
             Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 15),
@@ -231,7 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
-            // 3. Campo de Correo Electrónico
+            // Campo de Correo Electrónico
             Card(
               elevation: 2,
               margin: const EdgeInsets.only(bottom: 30),
@@ -242,7 +236,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
-            // 4. Botón Guardar Cambios (Visible solo si hay una nueva foto)
+            // Botón Guardar Cambios (Visible solo si hay una nueva foto)
             if (isDirty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 15.0),
@@ -263,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-            // 5. Botón de Cerrar Sesión
+            // Botón de Cerrar Sesión
             ElevatedButton.icon(
               onPressed: _signOut,
               icon: const Icon(Icons.logout),
