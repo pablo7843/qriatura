@@ -1,35 +1,34 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../features/auth/presentation/login_screen.dart';
-import '../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 
-import '../features/home/presentation/home_screen.dart';
-import '../features/scanner/presentation/scan_screen.dart';
-import '../features/settings/presentation/settings_screen.dart';
-import '../features/shield/presentation/result_screen.dart';
-import '../features/shield/domain/risk_level.dart';
-import '../features/profile/presentation/profile_screen.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/scanner/presentation/scan_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/shield/presentation/result_screen.dart';
+import '../../features/shield/domain/risk_level.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/history/presentation/history_screen.dart';
+import '../../features/history/presentation/history_detail_screen.dart';
 
 final supabase = Supabase.instance.client;
 
-// Configuración de GoRouter
 final appRouter = GoRouter(
   initialLocation: '/',
 
   routes: [
 
-    // --- 1. RUTAS DE AUTENTICACIÓN (LOGIN/REGISTER) ---
+    // --- RUTAS DE AUTENTICACIÓN ---
     GoRoute(
       path: '/login',
       name: 'login',
       builder: (context, state) => const LoginScreen(),
-      // Lógica: Si el usuario ya está logueado, no debe ver la pantalla de login/register.
       redirect: (context, state) {
         final loggedIn = supabase.auth.currentUser != null;
         if (loggedIn) {
-          return '/'; // Lo mandamos al Home
+          return '/';
         }
         return null;
       },
@@ -38,7 +37,6 @@ final appRouter = GoRouter(
       path: '/register',
       name: 'register',
       builder: (context, state) => const RegisterScreen(),
-      // Lógica: Si el usuario ya está logueado, no debe ver la pantalla de login/register.
       redirect: (context, state) {
         final loggedIn = supabase.auth.currentUser != null;
         if (loggedIn) {
@@ -48,14 +46,13 @@ final appRouter = GoRouter(
       },
     ),
 
-    // --- 2. RUTA PRINCIPAL (Home - ABIERTA) ---
+    // --- RUTA PRINCIPAL ---
     GoRoute(
-      path: '/', // Path principal (Home)
+      path: '/',
       name: 'home',
       pageBuilder: (context, state) => const NoTransitionPage(
         child: HomeScreen(),
       ),
-      // No hay redirección forzosa aquí. El Home es accesible por todos.
 
       routes: [
         GoRoute(
@@ -80,29 +77,39 @@ final appRouter = GoRouter(
             redirect: (context, state) {
               final loggedIn = supabase.auth.currentUser != null;
               if (!loggedIn) {
-                // Si no está logueado, lo enviamos a login para que se autentique.
-                return '/login';
+                return '/';
               }
               return null;
             }
         ),
 
-        // ** RUTA PROTEGIDA: HISTORIAL (Asumiendo que existe) **
+        // ** RUTA PROTEGIDA: HISTORIAL **
         GoRoute(
-            path: 'history',
-            name: 'history',
-            builder: (context, state) => const Placeholder(), // Sustituir por la pantalla de Historial
-            redirect: (context, state) {
-              final loggedIn = supabase.auth.currentUser != null;
-              if (!loggedIn) {
-                // Si no está logueado, lo enviamos a login.
-                return '/login';
-              }
-              return null;
+          path: 'history',
+          name: 'history',
+          builder: (context, state) => const HistoryScreen(),
+          redirect: (context, state) {
+            final loggedIn = supabase.auth.currentUser != null;
+            if (!loggedIn) {
+              return '/login';
             }
+            return null;
+          },
+
+          routes: [
+            GoRoute(
+              path: ':id', // Ejemplo: /history/123
+              name: 'history_detail',
+              builder: (context, state) {
+                final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+                return HistoryDetailScreen(scanId: id);
+              },
+            ),
+          ],
         ),
+
         GoRoute(
-          path: 'settings', // Path: /settings
+          path: 'settings',
           name: 'settings',
           builder: (context, state) => const SettingsScreen(),
         ),

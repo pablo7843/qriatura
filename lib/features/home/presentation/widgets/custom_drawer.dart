@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _ProfileData {
   final String? username;
-  final String? photoUrl; // URL firmada de la foto
+  final String? photoUrl;
 
   _ProfileData({this.username, this.photoUrl});
 }
@@ -12,17 +12,18 @@ class _ProfileData {
 class CustomDrawer extends StatelessWidget {
   final bool isLoggedIn;
   final User? currentUser;
-  // NUEVO: Función de callback para notificar al HomeScreen
   final VoidCallback? onProfileUpdated;
+  final VoidCallback? onSignOutCompleted;
 
   const CustomDrawer({
     super.key,
     required this.isLoggedIn,
     this.currentUser,
-    this.onProfileUpdated, // Recibimos el callback
+    this.onProfileUpdated,
+    this.onSignOutCompleted,
   });
 
-  // --- FUNCIÓN UNIFICADA: Obtener datos y URL firmada de la foto ---
+  // --- Obtener datos y URL firmada de la foto ---
   Future<_ProfileData> _fetchProfileData() async {
     if (!isLoggedIn || currentUser == null) {
       return _ProfileData();
@@ -53,20 +54,28 @@ class CustomDrawer extends StatelessWidget {
 
     return _ProfileData(username: username, photoUrl: signedUrl);
   }
-  // --------------------------------------------------------
 
   // Método para cerrar sesión
   Future<void> _signOut(BuildContext context) async {
+
     try {
       await Supabase.instance.client.auth.signOut();
+      // Cierra el drawer
       if (context.mounted) context.pop();
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error al cerrar sesión: $e'),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+      // Llama al callback para forzar la actualización en HomeScreen
+      if (onSignOutCompleted != null) {
+        onSignOutCompleted!();
+      }
+
+    } on Exception catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error al cerrar sesión: ${e.toString()}'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
     }
   }
 
@@ -76,39 +85,48 @@ class CustomDrawer extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          // --- HEADER DEL DRAWER (Perfil y Foto) ---
+          // --- HEADER DEL DRAWER  ---
           FutureBuilder<_ProfileData>(
-            future: _fetchProfileData(),
+            future: isLoggedIn ? _fetchProfileData() : Future.value(_ProfileData()),
             builder: (context, snapshot) {
 
-              String displayName = currentUser?.email ?? 'Usuario/a';
+              String displayName = isLoggedIn
+                  ? (currentUser?.email ?? 'Usuario/a')
+                  : 'Sin Sesión';
               ImageProvider<Object>? imageProvider;
               Widget? childIcon;
 
-              if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+              if (snapshot.connectionState == ConnectionState.done && snapshot.hasData && isLoggedIn) {
                 final profileData = snapshot.data!;
 
-                if (profileData.username != null) {
+                if (profileData.username != null && profileData.username!.isNotEmpty) {
                   displayName = profileData.username!;
+                } else if (currentUser?.email != null) {
+                  displayName = currentUser!.email!;
                 }
 
                 if (profileData.photoUrl != null) {
                   imageProvider = NetworkImage(profileData.photoUrl!);
                 } else {
-                  childIcon = Icon(
-                    isLoggedIn ? Icons.person : Icons.lock_open,
+                  childIcon = const Icon(
+                    Icons.person,
                     size: 35,
-                    color: const Color(0xFF3D5AFE),
+                    color: Color(0xFF3D5AFE),
                   );
                 }
-              } else if (snapshot.connectionState == ConnectionState.waiting) {
-                displayName = 'Cargando...';
-                childIcon = const CircularProgressIndicator(color: Color(0xFF3D5AFE));
-              } else {
-                childIcon = Icon(
-                  isLoggedIn ? Icons.person : Icons.lock_open,
+              } else if (!isLoggedIn) {
+                childIcon = const Icon(
+                  Icons.lock_open,
                   size: 35,
-                  color: const Color(0xFF3D5AFE),
+                  color: Color(0xFF3D5AFE),
+                );
+              }
+
+              if (snapshot.connectionState == ConnectionState.waiting && isLoggedIn) {
+                childIcon = const SizedBox(
+                    width: 30,
+                    height: 30,
+                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
                 );
               }
 
@@ -119,7 +137,6 @@ class CustomDrawer extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Avatar/Foto
                     CircleAvatar(
                       radius: 30,
                       backgroundColor: Colors.white,
@@ -127,7 +144,6 @@ class CustomDrawer extends StatelessWidget {
                       child: childIcon,
                     ),
                     const SizedBox(height: 10),
-                    // Nombre/Email
                     Text(
                       displayName,
                       style: const TextStyle(
@@ -138,9 +154,8 @@ class CustomDrawer extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    // Estado
                     Text(
-                      isLoggedIn ? 'Conectado' : 'Sin Sesión',
+                      isLoggedIn ? 'Conectado' : 'Por favor, inicia sesión',
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.8),
                         fontSize: 14,
@@ -167,7 +182,7 @@ class CustomDrawer extends StatelessWidget {
             title: const Text('Historial'),
             onTap: () {
               context.pop();
-              // TODO: context.goNamed('history');
+              context.goNamed('history');
             },
           ),
 
@@ -175,12 +190,8 @@ class CustomDrawer extends StatelessWidget {
             leading: const Icon(Icons.person_outline),
             title: const Text('Perfil'),
             onTap: () async {
-              context.pop(); // Cierra el drawer
-
-              // Navega al perfil y espera a que la pantalla de perfil se cierre
+              context.pop();
               await context.pushNamed('profile');
-
-              // Si la foto se actualizó, notifica al HomeScreen para que recargue el Future
               if (onProfileUpdated != null) {
                 onProfileUpdated!();
               }
@@ -192,7 +203,6 @@ class CustomDrawer extends StatelessWidget {
             title: const Text('Configuración'),
             onTap: () {
               context.pop();
-              // ⬅️ CAMBIO APLICADO: Navegación correcta a la ruta 'settings'
               context.goNamed('settings');
             },
           ),

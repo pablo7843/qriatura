@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:go_router/go_router.dart';
-import '../../../styles/styles.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../shield/domain/risk_level.dart';
+import '../../../service/history_service.dart';
+
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -37,11 +39,52 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     }
   }
 
+  void _onDetect(BarcodeCapture capture) async {
+    if (scanned) return;
+    final value = capture.barcodes.first.rawValue ?? "";
+
+    if (value.isEmpty) return;
+    scanned = true;
+
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      print('-----------------------------------------');
+      print('ERROR: USUARIO SUPABASE ES NULO. NO SE GUARDA.');
+      print('-----------------------------------------');
+      scanned = false;
+      return;
+    }
+    print('Usuario Autenticado: ${user.id}');
+    print('Contenido Escaneado: $value');
+    // -------------------------
+
+    final domainRisk = getRiskLevel(value);
+    final riskString = domainRisk.name.substring(0, 1).toUpperCase() + domainRisk.name.substring(1);
+    final isUrl = Uri.tryParse(value)?.hasScheme ?? false;
+    final contentType = isUrl ? 'URL' : 'TEXT';
+
+    try {
+      await HistoryService().saveScanResult(
+        content: value,
+        contentType: contentType,
+        riskLevel: riskString,
+      );
+      print('ÉXITO: Escaneo guardado para el usuario ${user.id}');
+    } catch (e) {
+      print('FALLO FATAL AL GUARDAR: $e');
+    }
+
+    context.goNamed(
+      'result',
+      extra: {'result': value, 'risk': domainRisk},
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        // Manejo seguro del pop en el botón físico/gesto
         if (context.canPop()) {
           context.pop();
         } else {
@@ -52,11 +95,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: AppBar(
           title: const Text("Escanear"),
-          // ⬅️ FLECHA DE RETROCESO AÑADIDA
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
             onPressed: () {
-              // Manejo seguro del pop en el botón de la AppBar
               if (context.canPop()) {
                 context.pop();
               } else {
@@ -69,15 +110,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           children: [
             MobileScanner(
               controller: controller,
-              onDetect: (capture) {
-                if (scanned) return;
-                scanned = true;
-                final value = capture.barcodes.first.rawValue ?? "";
-                context.goNamed(
-                  'result',
-                  extra: {'result': value, 'risk': getRiskLevel(value)},
-                );
-              },
+              onDetect: _onDetect,
             ),
             Container(color: Colors.black.withOpacity(0.45)),
             Center(

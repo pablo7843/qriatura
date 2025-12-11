@@ -75,7 +75,6 @@ class _ResultScreenState extends State<ResultScreen>
 
     return WillPopScope(
       onWillPop: () async {
-        // Mejor manejar el pop o la navegación explícita aquí
         if (context.canPop()) {
           context.pop();
         } else {
@@ -86,7 +85,6 @@ class _ResultScreenState extends State<ResultScreen>
       child: Scaffold(
         appBar: AppBar(
           title: const Text("Resultado"),
-          // ⬅️ FLECHA DE RETROCESO AÑADIDA
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
             onPressed: () {

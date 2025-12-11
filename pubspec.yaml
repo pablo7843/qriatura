@@ -38,6 +38,7 @@ dependencies:
   supabase_flutter: ^2.5.0
   image_picker: ^1.0.4
 
+
   # Dependencias de internacionalización (Idioma)
   flutter_localizations:
     sdk: flutter

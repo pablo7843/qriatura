@@ -14,10 +14,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final supabase = Supabase.instance.client;
-  final currentUser = Supabase.instance.client.auth.currentUser;
+  // Nota: currentUser DEBE ser actualizado al llamar a _checkLoginStatus
+  User? _currentUser = Supabase.instance.client.auth.currentUser;
   bool _isLoggedIn = false;
 
-  // NUEVO: Variable para gestionar el estado del Future de la foto
+  // Variable para gestionar el estado del Future de la foto
   late Future<String?> _photoUrlFuture;
 
   @override
@@ -29,20 +30,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _checkLoginStatus() {
+    final latestUser = supabase.auth.currentUser;
+
     setState(() {
-      _isLoggedIn = currentUser != null;
+      _currentUser = latestUser;
+      _isLoggedIn = latestUser != null;
+      _photoUrlFuture = _fetchPhotoUrl();
     });
   }
 
-  // --- FUNCIÓN REQUERIDA: Obtener la URL firmada de la foto ---
+  // --- FUNCIÓN REQUERIDA: Obtener la URL de la foto ---
   Future<String?> _fetchPhotoUrl() async {
-    if (!_isLoggedIn || currentUser == null) return null;
+    if (!_isLoggedIn || _currentUser == null) return null;
 
     try {
       final response = await supabase
           .from('profiles')
           .select('photo_url')
-          .eq('uuid', currentUser!.id)
+          .eq('uuid', _currentUser!.id)
           .single();
 
       final fileName = response['photo_url'] as String?;
@@ -50,7 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
         return null;
       }
 
-      // Obtener la URL firmada
       final signedUrl = await supabase.storage
           .from('avatars')
           .createSignedUrl(fileName, 60);
@@ -62,20 +66,27 @@ class _HomeScreenState extends State<HomeScreen> {
       return null;
     }
   }
-  // --------------------------------------------------------
 
-  // NUEVO MÉTODO: Refrescar el Future de la foto
   void _refreshPhoto() {
     setState(() {
-      // Al actualizar esta variable, el FutureBuilder se ejecuta de nuevo.
       _photoUrlFuture = _fetchPhotoUrl();
     });
+  }
+
+  void _onUserSignedOut() {
+
+    _checkLoginStatus();
+    if (Scaffold.of(context).isDrawerOpen) {
+      context.pop();
+    }
+
+    context.goNamed('home');
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // --- 1. APP BAR ---
+      // --- APP BAR ---
       appBar: AppBar(
         title: const Text('QR Shield'),
         backgroundColor: Styles.primaryColor,
@@ -85,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 16.0),
               child: FutureBuilder<String?>(
-                future: _photoUrlFuture, // <--- Usamos la variable de estado aquí
+                future: _photoUrlFuture,
                 builder: (context, snapshot) {
                   ImageProvider<Object>? imageProvider;
                   Widget? childIcon;
@@ -110,10 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: childIcon,
                     ),
                     onPressed: () async {
-                      // Al navegar al perfil, esperamos el resultado para refrescar la foto.
                       await context.pushNamed('profile');
-
-                      // Al volver, forzamos la recarga de la foto en el AppBar.
                       _refreshPhoto();
                     },
                   );
@@ -123,15 +131,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      // --- 2. DRAWER (Menú Lateral) ---
+      // ---  DRAWER (Menú Lateral) ---
+
       drawer: CustomDrawer(
         isLoggedIn: _isLoggedIn,
-        currentUser: currentUser,
-        // PASAMOS LA FUNCIÓN DE RECARGA AL DRAWER
+        currentUser: _currentUser,
         onProfileUpdated: _refreshPhoto,
+        onSignOutCompleted: _onUserSignedOut,
       ),
 
-      // --- 3. CUERPO PRINCIPAL ---
+      // --- CUERPO PRINCIPAL ---
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
