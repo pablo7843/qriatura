@@ -1,0 +1,762 @@
+{
+    "@@locale": "es",
+
+    "appTitle": "QR Shield",
+    "@appTitle": {},
+
+    "cancelButton": "Cancelar",
+    "@cancelButton": {},
+
+    "saveChangesButton": "Guardar Cambios",
+    "@saveChangesButton": {},
+
+    "copiedToClipboard": "Copiado al portapapeles",
+    "@copiedToClipboard": {},
+
+    "cannotOpen": "No se puede abrir: {url}",
+    "@cannotOpen": {
+        "placeholders": { "url": {} }
+    },
+
+    "highRiskTitle": "Riesgo Alto",
+    "@highRiskTitle": {},
+
+    "openAtMyRisk": "Abrir bajo mi riesgo",
+    "@openAtMyRisk": {},
+
+    "openContent": "Abrir contenido",
+    "@openContent": {},
+
+    "copy": "Copiar",
+    "@copy": {},
+
+    "signOut": "Cerrar Sesión",
+    "@signOut": {},
+
+    "signIn": "Iniciar Sesión",
+    "@signIn": {},
+
+    "register": "Registrarse",
+    "@register": {},
+
+    "noData": "—",
+    "@noData": {},
+
+    "unexpectedError": "Ocurrió un error inesperado",
+    "@unexpectedError": {},
+
+    "errorWithMessage": "Error: {message}",
+    "@errorWithMessage": {
+        "placeholders": { "message": {} }
+    },
+
+    "securityTip": "Consejo de Seguridad",
+    "@securityTip": {},
+
+    "none": "Ninguna",
+    "@none": {},
+
+    "yes": "Sí",
+    "@yes": {},
+
+    "no": "No",
+    "@no": {},
+
+
+    "loginTitle": "Iniciar Sesión",
+    "@loginTitle": {},
+
+    "loginShieldTagline": "Tu escudo de seguridad digital",
+    "@loginShieldTagline": {},
+
+    "loginSubtitle": "Introduce tus credenciales para continuar",
+    "@loginSubtitle": {},
+
+    "welcomeBack": "¡Bienvenido de nuevo!",
+    "@welcomeBack": {},
+
+    "emailLabel": "Email",
+    "@emailLabel": {},
+
+    "passwordLabel": "Contraseña",
+    "@passwordLabel": {},
+
+    "forgotPasswordPrompt": "¿Olvidaste tu contraseña?",
+    "@forgotPasswordPrompt": {},
+
+    "loginButton": "Iniciar Sesión",
+    "@loginButton": {},
+
+    "loginNoAccount": "¿No tienes cuenta? ",
+    "@loginNoAccount": {},
+
+    "loginRegisterLink": "Regístrate",
+    "@loginRegisterLink": {},
+
+    "noAccountPrompt": "¿No tienes cuenta? Regístrate aquí",
+    "@noAccountPrompt": {},
+
+    "validEmailError": "Introduce un email válido",
+    "@validEmailError": {},
+
+    "passwordLengthError": "La contraseña debe tener al menos 6 caracteres",
+    "@passwordLengthError": {},
+
+    "resetPasswordTitle": "Recuperar Contraseña",
+    "@resetPasswordTitle": {},
+
+    "resetPasswordInstructions": "Introduce el email de tu cuenta y te enviaremos un enlace para restablecer tu contraseña.",
+    "@resetPasswordInstructions": {},
+
+    "sendLinkButton": "Enviar Enlace",
+    "@sendLinkButton": {},
+
+    "validEmailRequired": "Por favor, introduce un email válido.",
+    "@validEmailRequired": {},
+
+    "recoveryLinkSent": "Se ha enviado un enlace de recuperación a {email}. Revisa tu bandeja.",
+    "@recoveryLinkSent": {
+        "placeholders": { "email": {} }
+    },
+
+    "errorSendingLink": "Error al enviar el enlace: {message}",
+    "@errorSendingLink": {
+        "placeholders": { "message": {} }
+    },
+
+    "resetUnexpectedError": "Ocurrió un error inesperado al solicitar el restablecimiento.",
+    "@resetUnexpectedError": {},
+
+
+    "registerTitle": "Crear Cuenta",
+    "@registerTitle": {},
+
+    "registerJoin": "Únete a QR Shield",
+    "@registerJoin": {},
+
+    "registerDescription": "Crea una cuenta gratuita para guardar tu historial.",
+    "@registerDescription": {},
+
+    "registerEmailLabel": "Correo electrónico",
+    "@registerEmailLabel": {},
+
+    "registerUsernameLabel": "Nombre de usuario",
+    "@registerUsernameLabel": {},
+
+    "registerPasswordLabel": "Contraseña",
+    "@registerPasswordLabel": {},
+
+    "registerConfirmLabel": "Confirmar contraseña",
+    "@registerConfirmLabel": {},
+
+    "registerMinChars": "Mínimo 6 caracteres.",
+    "@registerMinChars": {},
+
+    "registerConfirmEmpty": "Confirma tu contraseña.",
+    "@registerConfirmEmpty": {},
+
+    "registerUsernameError": "El nombre debe tener al menos 2 caracteres.",
+    "@registerUsernameError": {},
+
+    "registerButton": "Crear Cuenta",
+    "@registerButton": {},
+
+    "registerSuccess": "¡Cuenta creada! Revisa tu correo para confirmar.",
+    "@registerSuccess": {},
+
+    "registerPasswordsMismatch": "Las contraseñas no coinciden.",
+    "@registerPasswordsMismatch": {},
+
+    "registerHaveAccount": "¿Ya tienes cuenta? ",
+    "@registerHaveAccount": {},
+
+    "registerLoginLink": "Inicia Sesión",
+    "@registerLoginLink": {},
+
+
+    "scanScreenTitle": "Escanear QR",
+    "@scanScreenTitle": {},
+
+    "scanAnalyzing": "Analizando amenazas…",
+    "@scanAnalyzing": {},
+
+    "scanQueryingDb": "Consultando base de datos",
+    "@scanQueryingDb": {},
+
+    "scanInstruction": "Apunta la cámara al código QR",
+    "@scanInstruction": {},
+
+    "scanInstructionSub": "Se detectará automáticamente",
+    "@scanInstructionSub": {},
+
+
+    "resultScreenTitle": "Resultado del Análisis",
+    "@resultScreenTitle": {},
+
+    "resultSafeTitle": "Sitio Seguro",
+    "@resultSafeTitle": {},
+
+    "resultWarningTitle": "Posible Riesgo",
+    "@resultWarningTitle": {},
+
+    "resultDangerTitle": "Amenaza Detectada",
+    "@resultDangerTitle": {},
+
+    "resultSafeSubtitle": "No se encontraron amenazas conocidas.",
+    "@resultSafeSubtitle": {},
+
+    "resultWarningSubtitle": "Procede con precaución antes de continuar.",
+    "@resultWarningSubtitle": {},
+
+    "resultDangerSubtitle": "Este contenido puede comprometer tu seguridad.",
+    "@resultDangerSubtitle": {},
+
+    "resultDetectedContent": "Contenido detectado",
+    "@resultDetectedContent": {},
+
+    "resultDangerClassified": "Este contenido fue clasificado como",
+    "@resultDangerClassified": {},
+
+    "resultDangerWord": "PELIGROSO",
+    "@resultDangerWord": {},
+
+    "resultDangerExposure": "Podrías estar expuesto a:",
+    "@resultDangerExposure": {},
+
+    "resultDangerReason1": "Robo de credenciales",
+    "@resultDangerReason1": {},
+
+    "resultDangerReason2": "Instalación de malware",
+    "@resultDangerReason2": {},
+
+    "resultDangerReason3": "Ataques de phishing",
+    "@resultDangerReason3": {},
+
+    "resultScanAnother": "Escanear otro código",
+    "@resultScanAnother": {},
+
+
+    "homeWelcome": "Bienvenido a QR Shield",
+    "@homeWelcome": {},
+
+    "homeScanButton": "Escanear Código",
+    "@homeScanButton": {},
+
+    "homeGreeting": "¡Hola de nuevo, {name}!",
+    "@homeGreeting": {
+        "placeholders": { "name": {} }
+    },
+
+    "homeTagline": "Detecta amenazas en QR codes al instante.",
+    "@homeTagline": {},
+
+    "homeActivity": "Tu actividad",
+    "@homeActivity": {},
+
+    "homeSeeAll": "Ver todo",
+    "@homeSeeAll": {},
+
+    "homeStatTotal": "Total",
+    "@homeStatTotal": {},
+
+    "homeStatSafe": "Seguros",
+    "@homeStatSafe": {},
+
+    "homeStatWarning": "Alertas",
+    "@homeStatWarning": {},
+
+    "homeStatDanger": "Peligros",
+    "@homeStatDanger": {},
+
+    "homeLoginPromptTitle": "Guarda tu historial",
+    "@homeLoginPromptTitle": {},
+
+    "homeLoginPromptBody": "Inicia sesión para ver estadísticas y sincronizar tus escaneos.",
+    "@homeLoginPromptBody": {},
+
+    "homeLoginPromptButton": "Iniciar Sesión →",
+    "@homeLoginPromptButton": {},
+
+    "homeTip0": "Nunca escanees QR codes de fuentes desconocidas o no verificadas.",
+    "@homeTip0": {},
+
+    "homeTip1": "Verifica siempre el dominio antes de introducir datos personales.",
+    "@homeTip1": {},
+
+    "homeTip2": "Los QR codes en lugares públicos pueden haber sido manipulados.",
+    "@homeTip2": {},
+
+    "homeTip3": "Desconfía de QR codes que te pidan instalar aplicaciones.",
+    "@homeTip3": {},
+
+    "homeTip4": "Un QR legítimo de un banco nunca te pedirá tu contraseña completa.",
+    "@homeTip4": {},
+
+    "homeTip5": "Si el resultado es sospechoso, no abras el enlace aunque parezca familiar.",
+    "@homeTip5": {},
+
+    "homeTip6": "Usa siempre una red Wi-Fi de confianza cuando escanees QR en comercios.",
+    "@homeTip6": {},
+
+    "homePhotoError": "Error al obtener la foto de perfil: {error}",
+    "@homePhotoError": {
+        "placeholders": { "error": {} }
+    },
+
+
+    "historyTitle": "Historial de Escaneos",
+    "@historyTitle": {},
+
+    "historyLoginRequired": "Inicia sesión para ver tu historial.",
+    "@historyLoginRequired": {},
+
+    "historyLoadError": "Error al cargar el historial",
+    "@historyLoadError": {},
+
+    "historyFilterAll": "Todos",
+    "@historyFilterAll": {},
+
+    "historyFilterSafe": "Seguros",
+    "@historyFilterSafe": {},
+
+    "historyFilterWarning": "Alertas",
+    "@historyFilterWarning": {},
+
+    "historyFilterDanger": "Peligros",
+    "@historyFilterDanger": {},
+
+    "historyRiskSafe": "Seguro",
+    "@historyRiskSafe": {},
+
+    "historyRiskWarning": "Alerta",
+    "@historyRiskWarning": {},
+
+    "historyRiskDanger": "Peligro",
+    "@historyRiskDanger": {},
+
+    "historyEmptyTitle": "Aún no tienes escaneos",
+    "@historyEmptyTitle": {},
+
+    "historyEmptyBody": "Tus escaneos se guardarán aquí automáticamente.",
+    "@historyEmptyBody": {},
+
+    "historyFilterEmptyTitle": "Sin resultados para este filtro",
+    "@historyFilterEmptyTitle": {},
+
+    "historyFilterEmptyBody": "Prueba seleccionando otro filtro.",
+    "@historyFilterEmptyBody": {},
+
+
+    "histDetailTitle": "Detalle del Escaneo",
+    "@histDetailTitle": {},
+
+    "histDetailSafe": "Contenido Seguro",
+    "@histDetailSafe": {},
+
+    "histDetailWarning": "Posible Riesgo",
+    "@histDetailWarning": {},
+
+    "histDetailDanger": "Amenaza Detectada",
+    "@histDetailDanger": {},
+
+    "histDetailType": "Tipo",
+    "@histDetailType": {},
+
+    "histDetailDateTime": "Fecha y hora",
+    "@histDetailDateTime": {},
+
+    "histDetailId": "ID de escaneo",
+    "@histDetailId": {},
+
+    "histDetailContent": "Contenido escaneado",
+    "@histDetailContent": {},
+
+    "histDetailNotFound": "Escaneo #{id} no encontrado",
+    "@histDetailNotFound": {
+        "placeholders": { "id": {} }
+    },
+
+    "histDetailDangerWarning": "Este contenido fue marcado como PELIGROSO. Al continuar te expones a robo de datos, phishing o malware.",
+    "@histDetailDangerWarning": {},
+
+
+    "settingsTitle": "Configuración",
+    "@settingsTitle": {},
+
+    "settingsAppearance": "Apariencia",
+    "@settingsAppearance": {},
+
+    "settingsAccessibility": "Accesibilidad",
+    "@settingsAccessibility": {},
+
+    "settingsFontSmall": "Pequeño",
+    "@settingsFontSmall": {},
+
+    "settingsFontNormal": "Normal",
+    "@settingsFontNormal": {},
+
+    "settingsFontLarge": "Grande",
+    "@settingsFontLarge": {},
+
+    "settingsVersion": "v1.0.0 · Powered by URLhaus",
+    "@settingsVersion": {},
+
+    "languageSetting": "Idioma de la Aplicación",
+    "@languageSetting": {},
+
+    "themeSetting": "Tema de la Aplicación",
+    "@themeSetting": {},
+
+    "systemTheme": "Predeterminado",
+    "@systemTheme": {},
+
+    "lightTheme": "Modo Claro",
+    "@lightTheme": {},
+
+    "darkTheme": "Modo Oscuro",
+    "@darkTheme": {},
+
+    "fontSizeSetting": "Tamaño del Texto",
+    "@fontSizeSetting": {},
+
+    "selectLanguageTitle": "Seleccionar Idioma",
+    "@selectLanguageTitle": {},
+
+    "languageInstructions": "Selecciona una bandera para cambiar el idioma de la aplicación. Recuerda guardar los cambios.",
+    "@languageInstructions": {},
+
+
+    "profileTitle": "Mi Perfil",
+    "@profileTitle": {},
+
+    "profileUsername": "Nombre de Usuario",
+    "@profileUsername": {},
+
+    "profileEmail": "Correo Electrónico",
+    "@profileEmail": {},
+
+    "profileSaveChanges": "Guardar Cambios",
+    "@profileSaveChanges": {},
+
+    "profilePhotoUpdated": "Foto de perfil actualizada.",
+    "@profilePhotoUpdated": {},
+
+    "profileStorageError": "Error de Storage: {message}",
+    "@profileStorageError": {
+        "placeholders": { "message": {} }
+    },
+
+    "profileSaveError": "Error al guardar cambios.",
+    "@profileSaveError": {},
+
+    "profileSignOutTitle": "Cerrar Sesión",
+    "@profileSignOutTitle": {},
+
+    "profileSignOutConfirm": "¿Estás seguro? Tu información se mantendrá.",
+    "@profileSignOutConfirm": {},
+
+
+    "drawerLoginPrompt": "Inicia sesión para más funciones",
+    "@drawerLoginPrompt": {},
+
+    "drawerOnline": "En línea",
+    "@drawerOnline": {},
+
+    "drawerScanQr": "Escanear QR",
+    "@drawerScanQr": {},
+
+    "drawerHistory": "Historial",
+    "@drawerHistory": {},
+
+    "drawerProfile": "Perfil",
+    "@drawerProfile": {},
+
+    "drawerTools": "Herramientas de Seguridad",
+    "@drawerTools": {},
+
+    "drawerSettings": "Configuración",
+    "@drawerSettings": {},
+
+    "drawerSectionTools": "HERRAMIENTAS",
+    "@drawerSectionTools": {},
+
+    "drawerSectionSettings": "AJUSTES",
+    "@drawerSectionSettings": {},
+
+    "drawerSignOutTitle": "¿Cerrar Sesión?",
+    "@drawerSignOutTitle": {},
+
+    "drawerSignOutBody": "¿Estás seguro? Perderás acceso al historial y otras funciones privadas.",
+    "@drawerSignOutBody": {},
+
+    "drawerSignOutError": "Error al cerrar sesión: {error}",
+    "@drawerSignOutError": {
+        "placeholders": { "error": {} }
+    },
+
+
+    "toolsTitle": "Herramientas de Seguridad",
+    "@toolsTitle": {},
+
+    "toolsSectionForensics": "ANÁLISIS Y FORENSE",
+    "@toolsSectionForensics": {},
+
+    "toolsUrlInspectorTitle": "Inspector de URL",
+    "@toolsUrlInspectorTitle": {},
+
+    "toolsUrlInspectorDesc": "Análisis forense detallado de cualquier enlace",
+    "@toolsUrlInspectorDesc": {},
+
+    "toolsHashTitle": "Generador de Hash",
+    "@toolsHashTitle": {},
+
+    "toolsHashDesc": "MD5, SHA-1, SHA-256 y SHA-512",
+    "@toolsHashDesc": {},
+
+    "toolsSectionCoding": "CODIFICACIÓN Y GENERACIÓN",
+    "@toolsSectionCoding": {},
+
+    "toolsEncoderTitle": "Codificador",
+    "@toolsEncoderTitle": {},
+
+    "toolsEncoderDesc": "Base64, URL encode y codificación Hex",
+    "@toolsEncoderDesc": {},
+
+    "toolsQrGenTitle": "Generar QR",
+    "@toolsQrGenTitle": {},
+
+    "toolsQrGenDesc": "Crea códigos QR desde texto o URL",
+    "@toolsQrGenDesc": {},
+
+    "toolsEduTitle": "Modo Educativo",
+    "@toolsEduTitle": {},
+
+    "toolsEduBody": "Estas herramientas están diseñadas para análisis de seguridad, CTFs y aprendizaje en ciberseguridad.",
+    "@toolsEduBody": {},
+
+
+    "urlInspectorTitle": "Inspector de URL",
+    "@urlInspectorTitle": {},
+
+    "urlInspectorInputLabel": "Introduce una URL para analizar",
+    "@urlInspectorInputLabel": {},
+
+    "urlInspectorHint": "https://ejemplo.com/ruta",
+    "@urlInspectorHint": {},
+
+    "urlInspectorButton": "Analizar",
+    "@urlInspectorButton": {},
+
+    "urlInspectorValidate": "Introduce una URL.",
+    "@urlInspectorValidate": {},
+
+    "urlInspectorResultSafe": "SEGURO",
+    "@urlInspectorResultSafe": {},
+
+    "urlInspectorResultWarning": "ADVERTENCIA",
+    "@urlInspectorResultWarning": {},
+
+    "urlInspectorResultDanger": "PELIGROSO",
+    "@urlInspectorResultDanger": {},
+
+    "urlInspectorResultPrefix": "Resultado: {label}",
+    "@urlInspectorResultPrefix": {
+        "placeholders": { "label": {} }
+    },
+
+    "urlInspectorSafeDesc": "No se detectaron señales de amenaza local.",
+    "@urlInspectorSafeDesc": {},
+
+    "urlInspectorWarningDesc": "Hay indicadores sospechosos. Procede con cuidado.",
+    "@urlInspectorWarningDesc": {},
+
+    "urlInspectorDangerDesc": "Indicadores críticos de peligro detectados.",
+    "@urlInspectorDangerDesc": {},
+
+    "urlInspectorSectionDomain": "Información del Dominio",
+    "@urlInspectorSectionDomain": {},
+
+    "urlInspectorSectionThreats": "Análisis de Amenazas",
+    "@urlInspectorSectionThreats": {},
+
+    "urlInspectorSectionCloud": "Verificación en la Nube",
+    "@urlInspectorSectionCloud": {},
+
+    "urlInspectorProtocol": "Protocolo",
+    "@urlInspectorProtocol": {},
+
+    "urlInspectorTld": "TLD",
+    "@urlInspectorTld": {},
+
+    "urlInspectorSubdomains": "Subdominios",
+    "@urlInspectorSubdomains": {},
+
+    "urlInspectorUrlLength": "Longitud URL",
+    "@urlInspectorUrlLength": {},
+
+    "urlInspectorIpDirect": "Dirección IP directa",
+    "@urlInspectorIpDirect": {},
+
+    "urlInspectorHomoglyph": "Homoglifos (spoofing visual)",
+    "@urlInspectorHomoglyph": {},
+
+    "urlInspectorShortener": "Acortador de URL",
+    "@urlInspectorShortener": {},
+
+    "urlInspectorDangerExt": "Extensión peligrosa",
+    "@urlInspectorDangerExt": {},
+
+    "urlInspectorPhishingKw": "Keywords de phishing",
+    "@urlInspectorPhishingKw": {},
+
+    "urlInspectorTrustedDomain": "Dominio de confianza",
+    "@urlInspectorTrustedDomain": {},
+
+    "urlInspectorDetected": "Detectada ⚠️",
+    "@urlInspectorDetected": {},
+
+    "urlInspectorNotDetected": "No detectada",
+    "@urlInspectorNotDetected": {},
+
+    "urlInspectorHiddenDest": "Sí — destino oculto",
+    "@urlInspectorHiddenDest": {},
+
+    "urlInspectorWhitelist": "Sí (lista blanca)",
+    "@urlInspectorWhitelist": {},
+
+    "urlInspectorChars": "{count} caracteres",
+    "@urlInspectorChars": {
+        "placeholders": { "count": {} }
+    },
+
+    "urlInspectorLevels": "{count} nivel(es)",
+    "@urlInspectorLevels": {
+        "placeholders": { "count": {} }
+    },
+
+    "urlInspectorCloudMalicious": "⛔ MALICIOSO — {threat}",
+    "@urlInspectorCloudMalicious": {
+        "placeholders": { "threat": {} }
+    },
+
+    "urlInspectorCloudClean": "✅ No encontrado en base de datos de amenazas",
+    "@urlInspectorCloudClean": {},
+
+    "urlInspectorCloudOffline": "⚠️ Sin conexión a nube",
+    "@urlInspectorCloudOffline": {},
+
+    "urlInspectorCloudDesc": "Consulta URLhaus (base de datos de amenazas global) para verificar si esta URL ha sido reportada.",
+    "@urlInspectorCloudDesc": {},
+
+    "urlInspectorCloudButton": "Verificar en URLhaus",
+    "@urlInspectorCloudButton": {},
+
+    "urlInspectorChecking": "Consultando…",
+    "@urlInspectorChecking": {},
+
+    "urlInspectorHost": "Host",
+    "@urlInspectorHost": {},
+
+
+    "hashTitle": "Generador de Hashes",
+    "@hashTitle": {},
+
+    "hashClear": "Limpiar",
+    "@hashClear": {},
+
+    "hashInputHint": "Escribe el texto a hashear…",
+    "@hashInputHint": {},
+
+    "hashInfoText": "Los hashes son funciones unidireccionales. Útiles para verificar integridad de archivos, comparar contraseñas y análisis forense.",
+    "@hashInfoText": {},
+
+    "hashCopied": "{algo} copiado",
+    "@hashCopied": {
+        "placeholders": { "algo": {} }
+    },
+
+    "hashResultsLabel": "Resultados en tiempo real",
+    "@hashResultsLabel": {},
+
+    "hashMd5Note": "Obsoleto para seguridad, útil en checksums",
+    "@hashMd5Note": {},
+
+    "hashSha1Note": "Depreciado para firmas digitales",
+    "@hashSha1Note": {},
+
+    "hashSha256Note": "Estándar recomendado actualmente",
+    "@hashSha256Note": {},
+
+    "hashSha512Note": "Mayor seguridad, más lento",
+    "@hashSha512Note": {},
+
+    "hashEmptyLabel": "Escribe algo para generar sus hashes",
+    "@hashEmptyLabel": {},
+
+
+    "encoderTitle": "Codificador de Texto",
+    "@encoderTitle": {},
+
+    "encoderInputHint": "Escribe o pega texto aquí…",
+    "@encoderInputHint": {},
+
+    "encoderBase64Note": "Codificación binaria→texto. Usada en JWT, emails, payload de malware.",
+    "@encoderBase64Note": {},
+
+    "encoderUrlNote": "Escapa caracteres especiales en URLs. Útil para SQL injection en URLs.",
+    "@encoderUrlNote": {},
+
+    "encoderHexNote": "Representa bytes como pares hexadecimales. Común en análisis de shellcode.",
+    "@encoderHexNote": {},
+
+    "encoderEncodePrefix": "Codificar → ",
+    "@encoderEncodePrefix": {},
+
+    "encoderDecodePrefix": "Decodificar ← ",
+    "@encoderDecodePrefix": {},
+
+    "encoderInputLabel": "Entrada",
+    "@encoderInputLabel": {},
+
+    "encoderOutputLabel": "Resultado",
+    "@encoderOutputLabel": {},
+
+    "encoderOutputHint": "El resultado aparecerá aquí…",
+    "@encoderOutputHint": {},
+
+    "encoderResultCopied": "Resultado copiado",
+    "@encoderResultCopied": {},
+
+    "encoderSwapTooltip": "Intercambiar campos",
+    "@encoderSwapTooltip": {},
+
+    "encoderFormatError": "Formato inválido: {message}",
+    "@encoderFormatError": {
+        "placeholders": { "message": {} }
+    },
+
+    "encoderDecodeError": "Error al decodificar.",
+    "@encoderDecodeError": {},
+
+
+    "qrGenTitle": "Generador de QR",
+    "@qrGenTitle": {},
+
+    "qrGenInputHint": "URL, texto, WiFi, email, número de teléfono…",
+    "@qrGenInputHint": {},
+
+    "qrGenErrorCorrection": "Corrección de errores:",
+    "@qrGenErrorCorrection": {},
+
+    "qrGenButton": "Generar QR",
+    "@qrGenButton": {},
+
+    "qrGenContentLabel": "Contenido codificado",
+    "@qrGenContentLabel": {},
+
+    "qrGenEmpty": "El QR aparecerá aquí",
+    "@qrGenEmpty": {},
+
+    "qrGenCopied": "Contenido copiado",
+    "@qrGenCopied": {}
+}

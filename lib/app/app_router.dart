@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
-
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -12,106 +12,181 @@ import '../../features/shield/domain/risk_level.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
 import '../../features/history/presentation/history_detail_screen.dart';
+import '../../features/tools/presentation/tools_screen.dart';
+import '../../features/tools/presentation/url_inspector_screen.dart';
+import '../../features/tools/presentation/hash_generator_screen.dart';
+import '../../features/tools/presentation/text_encoder_screen.dart';
+import '../../features/tools/presentation/qr_generator_screen.dart';
+import '../../utils/qr_type_detector.dart';
 
 final supabase = Supabase.instance.client;
 
+CustomTransitionPage buildPageWithDefaultTransition({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(opacity: animation, child: child);
+    },
+    transitionDuration: const Duration(milliseconds: 280),
+  );
+}
+
 final appRouter = GoRouter(
   initialLocation: '/',
-
   routes: [
-
-    // --- RUTAS DE AUTENTICACIÓN ---
     GoRoute(
       path: '/login',
       name: 'login',
-      builder: (context, state) => const LoginScreen(),
-      redirect: (context, state) {
-        final loggedIn = supabase.auth.currentUser != null;
-        if (loggedIn) {
-          return '/';
-        }
-        return null;
-      },
+      pageBuilder: (context, state) => buildPageWithDefaultTransition(
+        context: context,
+        state: state,
+        child: const LoginScreen(),
+      ),
+      redirect: (context, state) =>
+          supabase.auth.currentUser != null ? '/' : null,
     ),
     GoRoute(
       path: '/register',
       name: 'register',
-      builder: (context, state) => const RegisterScreen(),
-      redirect: (context, state) {
-        final loggedIn = supabase.auth.currentUser != null;
-        if (loggedIn) {
-          return '/';
-        }
-        return null;
-      },
+      pageBuilder: (context, state) => buildPageWithDefaultTransition(
+        context: context,
+        state: state,
+        child: const RegisterScreen(),
+      ),
+      redirect: (context, state) =>
+          supabase.auth.currentUser != null ? '/' : null,
     ),
-
-    // --- RUTA PRINCIPAL ---
     GoRoute(
       path: '/',
       name: 'home',
-      pageBuilder: (context, state) => const NoTransitionPage(
-        child: HomeScreen(),
+      pageBuilder: (context, state) => buildPageWithDefaultTransition(
+        context: context,
+        state: state,
+        child: const HomeScreen(),
       ),
-
       routes: [
         GoRoute(
           path: 'scan',
           name: 'scan',
-          builder: (context, state) => const ScanScreen(),
+          pageBuilder: (context, state) => buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: const ScanScreen(),
+          ),
         ),
         GoRoute(
           path: 'result',
           name: 'result',
-          builder: (context, state) => ResultScreen(
-            result: (state.extra as Map<String, dynamic>)['result'] as String,
-            risk: (state.extra as Map<String, dynamic>)['risk'] as RiskLevel,
-          ),
+          pageBuilder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>;
+            return buildPageWithDefaultTransition(
+              context: context,
+              state: state,
+              child: ResultScreen(
+                result: extra['result'] as String,
+                risk: extra['risk'] as RiskLevel,
+                threat: extra['threat'] as String? ?? 'none',
+                qrType: extra['qrType'] as QRContentType? ?? QRContentType.text,
+              ),
+            );
+          },
         ),
-
-        // ** RUTA PROTEGIDA: PERFIL **
         GoRoute(
-            path: 'profile',
-            name: 'profile',
-            builder: (context, state) => const ProfileScreen(),
-            redirect: (context, state) {
-              final loggedIn = supabase.auth.currentUser != null;
-              if (!loggedIn) {
-                return '/';
-              }
-              return null;
-            }
+          path: 'profile',
+          name: 'profile',
+          pageBuilder: (context, state) => buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: const ProfileScreen(),
+          ),
+          redirect: (context, state) =>
+              supabase.auth.currentUser == null ? '/' : null,
         ),
-
-        // ** RUTA PROTEGIDA: HISTORIAL **
         GoRoute(
           path: 'history',
           name: 'history',
-          builder: (context, state) => const HistoryScreen(),
-          redirect: (context, state) {
-            final loggedIn = supabase.auth.currentUser != null;
-            if (!loggedIn) {
-              return '/login';
-            }
-            return null;
-          },
-
+          pageBuilder: (context, state) => buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: const HistoryScreen(),
+          ),
+          redirect: (context, state) =>
+              supabase.auth.currentUser == null ? '/login' : null,
           routes: [
             GoRoute(
-              path: ':id', // Ejemplo: /history/123
+              path: ':id',
               name: 'history_detail',
-              builder: (context, state) {
-                final id = int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
-                return HistoryDetailScreen(scanId: id);
+              pageBuilder: (context, state) {
+                final id =
+                    int.tryParse(state.pathParameters['id'] ?? '0') ?? 0;
+                return buildPageWithDefaultTransition(
+                  context: context,
+                  state: state,
+                  child: HistoryDetailScreen(scanId: id),
+                );
               },
             ),
           ],
         ),
-
         GoRoute(
           path: 'settings',
           name: 'settings',
-          builder: (context, state) => const SettingsScreen(),
+          pageBuilder: (context, state) => buildPageWithDefaultTransition(
+            context: context,
+            state: state,
+            child: const SettingsScreen(),
+          ),
+        ),
+
+        // ── Security Tools ───────────────────────────────────────────────
+        GoRoute(
+          path: 'tools',
+          name: 'tools',
+          pageBuilder: (context, state) => buildPageWithDefaultTransition(
+            context: context, state: state, child: const ToolsScreen()),
+          routes: [
+            GoRoute(
+              path: 'url-inspector',
+              name: 'tool_url_inspector',
+              pageBuilder: (context, state) => buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: const UrlInspectorScreen(),
+              ),
+            ),
+            GoRoute(
+              path: 'hash',
+              name: 'tool_hash',
+              pageBuilder: (context, state) => buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: const HashGeneratorScreen(),
+              ),
+            ),
+            GoRoute(
+              path: 'encoder',
+              name: 'tool_encoder',
+              pageBuilder: (context, state) => buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: const TextEncoderScreen(),
+              ),
+            ),
+            GoRoute(
+              path: 'qr-gen',
+              name: 'tool_qr_gen',
+              pageBuilder: (context, state) => buildPageWithDefaultTransition(
+                context: context,
+                state: state,
+                child: const QrGeneratorScreen(),
+              ),
+            ),
+          ],
         ),
       ],
     ),

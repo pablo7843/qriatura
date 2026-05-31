@@ -1,4 +1,5 @@
 // lib/services/history_service.dart
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/scan_result_model.dart';
 
@@ -23,7 +24,7 @@ class HistoryService {
         'risk_level': riskLevel,
       });
     } catch (e) {
-      print('Error al guardar el escaneo en el historial: $e');
+      debugPrint('Error al guardar el escaneo en el historial: $e');
       rethrow;
     }
   }
@@ -42,8 +43,45 @@ class HistoryService {
 
       return response.map((json) => ScanResultModel.fromJson(json)).toList();
     } catch (e) {
-      print('Error al obtener el historial: $e');
+      debugPrint('Error al obtener el historial: $e');
       return [];
+    }
+  }
+
+  // --- FUNCIÓN PARA OBTENER RESUMEN DE ESTADÍSTICAS ---
+  Future<Map<String, int>> getStatsSummary() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return {};
+
+    try {
+      final List<dynamic> response = await _supabase
+          .from(_tableName)
+          .select('risk_level')
+          .eq('user_uuid', user.id);
+
+      int safe = 0, warning = 0, dangerous = 0;
+      for (final row in response) {
+        switch ((row['risk_level'] as String).toLowerCase()) {
+          case 'safe':
+            safe++;
+            break;
+          case 'warning':
+            warning++;
+            break;
+          case 'dangerous':
+            dangerous++;
+            break;
+        }
+      }
+      return {
+        'total': safe + warning + dangerous,
+        'safe': safe,
+        'warning': warning,
+        'dangerous': dangerous,
+      };
+    } catch (e) {
+      debugPrint('Error al obtener estadísticas: $e');
+      return {};
     }
   }
 
@@ -66,10 +104,10 @@ class HistoryService {
       if (e.code == 'PGRST116') {
         return null;
       }
-      print('Error al obtener el detalle del escaneo: $e');
+      debugPrint('Error al obtener el detalle del escaneo: $e');
       return null;
     } catch (e) {
-      print('Error desconocido al obtener el detalle del escaneo: $e');
+      debugPrint('Error desconocido al obtener el detalle del escaneo: $e');
       return null;
     }
   }
