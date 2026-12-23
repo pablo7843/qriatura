@@ -112,10 +112,16 @@ flutter pub get
 
 # 3. Configurar Supabase
 #    La URL y la clave anon se inicializan en lib/main.dart.
-#    Crea la tabla scan_history y la Edge Function check-qr (carpeta supabase/).
+#    Crea las tablas scan_history y url_scans, y despliega la Edge Function check-qr.
+#    URLhaus exige una clave gratuita: https://auth.abuse.ch
+supabase secrets set URLHAUS_AUTH_KEY=tu_clave
+supabase functions deploy check-qr
 
 # 4. Ejecutar
 flutter run
+
+# Tests
+flutter test
 ```
 
 > La clave `anon` de Supabase es pública por diseño; la seguridad de los datos depende de las políticas **RLS** del proyecto. Revisa que RLS esté activo en las tablas antes de publicar.
