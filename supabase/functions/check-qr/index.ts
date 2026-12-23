@@ -20,7 +20,7 @@ serve(async (req) => {
     if (dangerousFiles.some(ext => url.toLowerCase().endsWith(ext))) {
       // Permitimos solo si el dominio es de total confianza (ej. Microsoft o Google)
       const trusted = ['microsoft.com', 'google.com', 'github.com', 'apple.com'];
-      if (!trusted.some(t => domain.endsWith(t))) {
+      if (!trusted.some(t => domain === t || domain.endsWith('.' + t))) {
         return new Response(JSON.stringify({
           url_original: url,
           status: 'malicious',
@@ -39,22 +39,30 @@ serve(async (req) => {
     if (cache) return new Response(JSON.stringify(cache), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
     // 3. CONSULTA A URLHAUS (URL EXACTA)
-    const params = new URLSearchParams({ url })
-    const resUrl = await fetch('https://urlhaus-api.abuse.ch/v1/url/', { method: 'POST', body: params })
-    const dataUrl = await resUrl.json()
+    // Si URLhaus falla se lanza un error: la app se queda con el veredicto local y no se guarda un falso "safe"
+    const urlhaus = async (path: string, body: Record<string, string>) => {
+      const res = await fetch(`https://urlhaus-api.abuse.ch/v1/${path}/`, {
+        method: 'POST',
+        headers: { 'Auth-Key': Deno.env.get('URLHAUS_AUTH_KEY') ?? '' },
+        body: new URLSearchParams(body),
+      })
+      if (!res.ok) throw new Error(`URLhaus HTTP ${res.status}`)
+      return await res.json()
+    }
+    const dataUrl = await urlhaus('url', { url })
 
     let isMalicious = dataUrl.query_status === 'ok' && dataUrl.url_status === 'online';
     let threatType = dataUrl.threat || 'none';
 
     // 4. CONSULTA POR DOMINIO (Si la URL exacta no dio resultados)
     if (!isMalicious) {
-      const domainParams = new URLSearchParams({ host: domain });
-      const resDomain = await fetch('https://urlhaus-api.abuse.ch/v1/host/', { method: 'POST', body: domainParams });
-      const dataDomain = await resDomain.json();
+      const dataDomain = await urlhaus('host', { host: domain });
+      const lists = dataDomain.blacklists ?? {};
+      const badDomain = ['spammer_domain', 'phishing_domain', 'botnet_cc_domain'];
 
-      if (dataDomain.query_status === 'ok' && dataDomain.blacklisted === 'listed') {
+      if (dataDomain.query_status === 'ok' && (lists.surbl === 'listed' || badDomain.includes(lists.spamhaus_dbl))) {
         isMalicious = true;
-        threatType = `Domain Blacklisted (${dataDomain.malware_count} threats)`;
+        threatType = `Domain Blacklisted (${dataDomain.url_count} threats)`;
       }
     }
 

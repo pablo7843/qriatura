@@ -5,7 +5,9 @@ enum QRContentType { url, wifi, email, phone, sms, geo, vcard, text }
 class QRTypeDetector {
   static QRContentType detect(String value) {
     final v = value.trim();
-    if (v.startsWith('http://') || v.startsWith('https://') || v.startsWith('www.')) {
+    // Muchos QR llevan la URL en mayúsculas porque ocupan menos
+    final lower = v.toLowerCase();
+    if (lower.startsWith('http://') || lower.startsWith('https://') || lower.startsWith('www.')) {
       return QRContentType.url;
     }
     if (v.toUpperCase().startsWith('WIFI:')) return QRContentType.wifi;

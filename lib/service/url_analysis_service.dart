@@ -78,7 +78,9 @@ class UrlAnalysisService {
 
   /// Full forensic analysis of a URL string.
   static UrlAnalysisDetail analyze(String value) {
-    final uri = Uri.tryParse(value);
+    // "www.algo.com" llega sin esquema y también hay que analizarlo
+    final uri = Uri.tryParse(
+        value.toLowerCase().startsWith('www.') ? 'https://$value' : value);
 
     if (uri == null || !uri.hasScheme) {
       return const UrlAnalysisDetail(
@@ -112,7 +114,10 @@ class UrlAnalysisService {
     final subdomainCount = parts.length - 2;
 
     final isIpAddress = RegExp(r'^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$').hasMatch(host);
-    final hasHomoglyphs = host.runes.any((r) => r > 127);
+    // Uri.host devuelve los caracteres no ASCII como %XX; "xn--" es su forma punycode
+    final hasHomoglyphs = host.contains('%') ||
+        host.contains('xn--') ||
+        host.runes.any((r) => r > 127);
     final isDangerousTld = _dangerousTlds.any((t) => host.endsWith(t));
     final isShortener = _shorteners.any((s) => host == s);
     final isHttps = uri.scheme == 'https';
