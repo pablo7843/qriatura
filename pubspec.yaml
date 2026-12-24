@@ -1,7 +1,7 @@
 name: qriatura
 description: "Every QR code hides a creature. See if it bites before you open it"
 publish_to: 'none'
-version: 2.1.0+3
+version: 2.1.1+4
 
 environment:
   sdk: ^3.10.3

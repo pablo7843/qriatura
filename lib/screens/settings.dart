@@ -74,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ]),
           _Section(l10n.about, [
-            const Text('QRiatura 2.1.0 · Pablo Climent', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text('QRiatura 2.1.1 · Pablo Climent', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
             Text(l10n.credits, style: muted),
             const SizedBox(height: 12),
