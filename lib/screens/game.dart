@@ -43,7 +43,7 @@ class GameTab extends StatelessWidget {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () =>
-                    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GameScreen(dealGame()))),
+                    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GameScreen())),
                 child: Text(l10n.gameStart),
               ),
             ),
@@ -55,15 +55,16 @@ class GameTab extends StatelessWidget {
 }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen(this.links, {super.key});
-
-  final List<Analysis> links;
+  const GameScreen({super.key});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<GameScreen> {
+  /// Dealt here and not by the route, which is built again when a setting changes.
+  final _links = dealGame();
+
   /// Whether each link answered so far was guessed.
   final _guesses = <bool>[];
 
@@ -79,16 +80,16 @@ class _GameScreenState extends State<GameScreen> {
       _guesses.add(isRight);
       _isShown = true;
     });
-    if (_guesses.length == widget.links.length) context.read<Settings>().record = _score;
+    if (_guesses.length == _links.length) context.read<Settings>().record = _score;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final total = widget.links.length;
+    final total = _links.length;
     final isOver = _guesses.length == total && !_isShown;
     final round = _isShown ? _guesses.length - 1 : _guesses.length;
-    final link = isOver ? null : widget.links[round];
+    final link = isOver ? null : _links[round];
 
     return Theme(
       data: appTheme(Brightness.light),
@@ -108,7 +109,7 @@ class _GameScreenState extends State<GameScreen> {
                     FilledButton(
                       onPressed: () => Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute<void>(builder: (_) => GameScreen(dealGame())),
+                        MaterialPageRoute<void>(builder: (_) => const GameScreen()),
                       ),
                       child: Text(l10n.gameAgain),
                     ),

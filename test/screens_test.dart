@@ -89,18 +89,17 @@ void main() {
       asked.add(call);
       return phone.remove(call.method);
     });
-    if (_shots.isNotEmpty) {
-      Future<ByteData> font(String path) async => ByteData.sublistView(File(path).readAsBytesSync());
-      final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-      await (FontLoader('Jersey 15')..addFont(font('assets/fonts/Jersey15.ttf'))).load();
-      await (FontLoader('Bricolage Grotesque')..addFont(font('assets/fonts/BricolageGrotesque.ttf'))).load();
-      await (FontLoader('MaterialIcons')..addFont(font('$material/MaterialIcons-Regular.otf'))).load();
-      final roboto = FontLoader('Roboto');
-      for (final weight in ['Regular', 'Medium', 'Bold']) {
-        roboto.addFont(font('$material/Roboto-$weight.ttf'));
-      }
-      await roboto.load();
+    // The real fonts: the one of the tests is much wider and pushes things off the screen
+    Future<ByteData> font(String path) async => ByteData.sublistView(File(path).readAsBytesSync());
+    final material = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+    await (FontLoader('Jersey 15')..addFont(font('assets/fonts/Jersey15.ttf'))).load();
+    await (FontLoader('Bricolage Grotesque')..addFont(font('assets/fonts/BricolageGrotesque.ttf'))).load();
+    await (FontLoader('MaterialIcons')..addFont(font('$material/MaterialIcons-Regular.otf'))).load();
+    final roboto = FontLoader('Roboto');
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      roboto.addFont(font('$material/Roboto-$weight.ttf'));
     }
+    await roboto.load();
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
@@ -372,8 +371,10 @@ void main() {
     var bitten = 0, isTameSeen = false;
     for (var i = 1; i <= 10; i++) {
       expect(find.text('$i de 10'), findsOneWidget);
+      final link = tester.widget<Text>(find.textContaining('://')).data!;
       await tester.tap(find.text('Es mansa'));
       await tester.pumpAndSettle();
+      expect(find.text(link), findsOneWidget); // the answer is about the same link
       if (find.text('¡Te ha mordido!').evaluate().isNotEmpty) {
         if (bitten++ == 0) await shot(tester, 'juego_mal');
       } else {
