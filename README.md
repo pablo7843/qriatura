@@ -1,80 +1,82 @@
 <div align="center">
 
-<a href="https://pcliment.is-a.dev/"><img src=".github/banner.gif" width="100%" alt="QRiatura. Cuatro códigos QR se deshacen en píxeles y aparecen cuatro criaturas: dos mansas, una con colmillos y otra que guiña un ojo"></a>
+**English** · [Español](README.es.md)
 
-**Mira si muerde antes de abrirlo.**
+<a href="https://pcliment.is-a.dev/"><img src=".github/banner.gif" width="100%" alt="QRiatura. Four QR codes dissolve into pixels and four creatures appear: two tame ones, one with fangs and one that winks"></a>
 
-Un lector de códigos QR que te enseña la criatura que hay detrás de cada uno:<br>
-mansa si no hay señales de peligro, con colmillos si es una trampa.<br>
-Sin cuenta, sin anuncios y sin servidor: todo se comprueba en el móvil.
+**See if it bites before you open it.**
 
-<a href="https://github.com/pablo7843/qriatura/releases/latest/download/QRiatura.apk"><img src=".github/download.png" width="260" alt="Descargar el APK para Android"></a>
+A QR code reader that shows you the creature behind each code:<br>
+tame if there are no signs of danger, with fangs if it is a trap.<br>
+No account, no ads and no server: everything is checked on your phone.
+
+<a href="https://github.com/pablo7843/qriatura/releases/latest/download/QRiatura.apk"><img src=".github/download.png" width="260" alt="Download the APK for Android"></a>
 
 [![Flutter](https://img.shields.io/badge/Flutter-17122B?style=flat-square&labelColor=02569B&logo=flutter&logoColor=white)](https://flutter.dev/)
-![Android 7 o superior](https://img.shields.io/badge/Android-7+_·_64_bits-17122B?style=flat-square&labelColor=45A049&logo=android&logoColor=white)
-![Español e inglés](https://img.shields.io/badge/Español_·_English-7A4DFF?style=flat-square)
+![Android 7 or later](https://img.shields.io/badge/Android-7+_·_64_bits-17122B?style=flat-square&labelColor=45A049&logo=android&logoColor=white)
+![English and Spanish](https://img.shields.io/badge/English_·_Español-7A4DFF?style=flat-square)
 [![tests](https://github.com/pablo7843/qriatura/actions/workflows/tests.yml/badge.svg)](https://github.com/pablo7843/qriatura/actions/workflows/tests.yml)
 
 </div>
 
 <p align="center">
-<img src=".github/img/escanear.png" width="16%" alt="Escáner: la cámara es la boca de la criatura">
-<img src=".github/img/peligro.png" width="16%" alt="Enlace peligroso: ¡muerde!">
-<img src=".github/img/seguro.png" width="16%" alt="Enlace sin señales de peligro: parece mansa">
-<img src=".github/img/historial.png" width="16%" alt="Colección de criaturas">
-<img src=".github/img/crear.png" width="16%" alt="Crear un código QR, en modo oscuro">
-<img src=".github/img/juego.png" width="16%" alt="Juego: un enlace trampa y la pista que lo delata">
+<img src=".github/img/escanear.png" width="16%" alt="Scanner: the camera is the creature's mouth">
+<img src=".github/img/peligro.png" width="16%" alt="Dangerous link: it bites!">
+<img src=".github/img/seguro.png" width="16%" alt="Link with no signs of danger: it looks tame">
+<img src=".github/img/historial.png" width="16%" alt="Collection of creatures">
+<img src=".github/img/crear.png" width="16%" alt="Creating a QR code, in dark mode">
+<img src=".github/img/juego.png" width="16%" alt="Game: a trap link and the clue that gives it away">
 </p>
 
-## Qué hace
+## What it does
 
-- **Escanea** con la cámara, lee un QR de una foto o comprueba un enlace que escribas.
-- **Recibe** lo que compartas desde otra app: un mensaje con enlaces o la foto de un QR. Si hay varios enlaces, mira el más peligroso.
-- **Destapa** los enlaces cortos: pregunta al acortador a dónde llevan, sin abrir la web del final.
-- **Conecta** el móvil a la wifi de un QR (Android 11 o superior).
-- **Enseña** a detectar trampas con un juego: «¿Muerde o no?».
-- **Entiende** enlaces, redes wifi, correos, teléfonos, mensajes, ubicaciones, contactos y texto.
-- **Explica** cada aviso con palabras normales, no solo con un color.
-- **Frena**: un enlace peligroso no se abre sin confirmarlo antes.
-- **Colecciona** las criaturas de lo que escaneas. Solo se guardan en el móvil y se pueden filtrar y borrar.
-- **Crea** códigos QR de enlaces, textos, redes wifi, contactos, correos, teléfonos y ubicaciones, y los comparte.
-- En español y en inglés, con tema claro y oscuro.
+- **Scans** with the camera, reads a QR from a photo or checks a link you type.
+- **Receives** what you share from another app: a message with links or a photo of a QR. If there are several links, it looks at the most dangerous one.
+- **Uncovers** short links: it asks the shortener where they lead, without opening the final website.
+- **Connects** the phone to the Wi-Fi network of a QR (Android 11 or later).
+- **Teaches** you to spot traps with a game: “Does it bite?”.
+- **Understands** links, Wi-Fi networks, emails, phone numbers, messages, locations, contacts and text.
+- **Explains** every warning in plain words, not just with a color.
+- **Slows you down**: a dangerous link does not open until you confirm it.
+- **Collects** the creatures of what you scan. They are stored only on the phone, and you can filter and delete them.
+- **Creates** QR codes for links, texts, Wi-Fi networks, contacts, emails, phone numbers and locations, and shares them.
+- In English and Spanish, with light and dark themes.
 
-## Las criaturas
+## The creatures
 
-Se dibujan con código, celda a celda, en una rejilla de 24 × 24 ([`creature.dart`](lib/core/creature.dart)). El contenido del QR decide el cuerpo, las orejas, las patas, las manchas y el color, así que el mismo código siempre da la misma. El veredicto decide el carácter. Los ojos son las esquinas de un QR.
+They are drawn by code, cell by cell, on a 24 × 24 grid ([`creature.dart`](lib/core/creature.dart)). The content of the QR decides the body, ears, legs, spots and color, so the same code always gives the same creature. The verdict decides its temper. The eyes are the corners of a QR.
 
-## Cómo decide
+## How it decides
 
-| Señal | Nivel |
+| Sign | Level |
 |---|---|
-| Está en la lista de webs peligrosas | 🔴 |
-| Aparenta ser otra web (`https://banco.com@otra.com`) | 🔴 |
-| Letras que imitan a otras (`pаypal.com` con una «а» cirílica) | 🔴 |
-| Un número en vez de un nombre (`https://192.168.1.10`) | 🔴 |
-| Descarga un programa (`.apk`, `.exe`…) | 🔴 |
-| Terminación muy usada para engañar (`.top`, `.zip`…) | 🔴 |
-| Conexión sin cifrar | 🟠 |
-| Enlace acortado | 🟠 |
-| Palabras típicas de un engaño (`login`, `verify`…) | 🟠 |
-| Demasiados subdominios o dirección muy larga | 🟠 |
-| Red wifi sin contraseña | 🟠 |
+| It is on the list of dangerous websites | 🔴 |
+| It pretends to be another website (`https://banco.com@otra.com`) | 🔴 |
+| Letters that imitate others (`pаypal.com` with a Cyrillic “а”) | 🔴 |
+| A number instead of a name (`https://192.168.1.10`) | 🔴 |
+| It downloads a program (`.apk`, `.exe`…) | 🔴 |
+| An ending often used to deceive (`.top`, `.zip`…) | 🔴 |
+| Unencrypted connection | 🟠 |
+| Shortened link | 🟠 |
+| Words typical of a scam (`login`, `verify`…) | 🟠 |
+| Too many subdomains or a very long address | 🟠 |
+| Wi-Fi network without a password | 🟠 |
 
-La lista reúne unas 17.000 webs de phishing y malware. Se descarga cada 12 horas como mucho, y se consulta en el propio móvil: **lo que escaneas no sale de él**, salvo que pidas destapar un enlace corto. Sin conexión se usa la última descargada, y si aún no hay ninguna, la app lo dice.
+The list gathers about 17,000 phishing and malware websites. It is downloaded every 12 hours at most and checked on the phone itself: **what you scan never leaves it**, unless you ask it to uncover a short link. Without a connection it uses the last list it downloaded, and if there is none yet, the app says so.
 
-Que no haya señales de peligro no garantiza que una web sea de fiar: las más nuevas tardan en llegar a las listas.
+No signs of danger does not guarantee that a website can be trusted: the newest ones take time to reach the lists.
 
-## Cómo está hecha
+## How it is made
 
 ```
 lib/
-├── core/      análisis, criaturas, lista de webs, historial, juego y ajustes (sin interfaz)
-├── screens/   escanear, resultado, colección, crear, juego y ajustes
-├── ui/        tema, esquinas en escalera y dibujo de las criaturas
-└── l10n/      textos en español e inglés
+├── core/      analysis, creatures, website list, history, game and settings (no interface)
+├── screens/   scan, result, collection, create, game and settings
+├── ui/        theme, stepped corners and drawing of the creatures
+└── l10n/      texts in English and Spanish
 ```
 
-Compartir, la wifi y el botón del panel rápido usan un poco de Kotlin ([`MainActivity.kt`](android/app/src/main/kotlin/com/pablo7843/qriatura/MainActivity.kt)), sin paquetes añadidos.
+Sharing, Wi-Fi and the quick settings button use a little Kotlin ([`MainActivity.kt`](android/app/src/main/kotlin/com/pablo7843/qriatura/MainActivity.kt)), with no added packages.
 
 ```bash
 flutter pub get
@@ -82,14 +84,14 @@ flutter run
 flutter test
 ```
 
-Hecha para Android. El proyecto de iOS está configurado, pero sin probar en un iPhone.
+Made for Android. The iOS project is set up, but untested on an iPhone.
 
-## Créditos
+## Credits
 
-- Listas de [malware-filter](https://gitlab.com/malware-filter): [phishing](https://gitlab.com/malware-filter/phishing-filter) (CC BY-SA 4.0, con datos de OpenPhish, IPThreat y PhishTank) y [malware](https://gitlab.com/malware-filter/urlhaus-filter) (CC0, con datos de URLhaus).
-- Fuentes [Jersey 15](https://github.com/scfried/soft-type-jersey) y [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL 1.1).
+- [malware-filter](https://gitlab.com/malware-filter) lists: [phishing](https://gitlab.com/malware-filter/phishing-filter) (CC BY-SA 4.0, with data from OpenPhish, IPThreat and PhishTank) and [malware](https://gitlab.com/malware-filter/urlhaus-filter) (CC0, with data from URLhaus).
+- Fonts: [Jersey 15](https://github.com/scfried/soft-type-jersey) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL 1.1).
 
-## Autor
+## Author
 
 **Pablo Climent**
 
