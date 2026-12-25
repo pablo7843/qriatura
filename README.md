@@ -8,12 +8,12 @@ Un lector de códigos QR que te enseña la criatura que hay detrás de cada uno:
 mansa si no hay señales de peligro, con colmillos si es una trampa.<br>
 Sin cuenta, sin anuncios y sin servidor: todo se comprueba en el móvil.
 
-<a href="https://github.com/pablo7843/qr_shield/releases/latest/download/QRiatura.apk"><img src=".github/download.png" width="260" alt="Descargar el APK para Android"></a>
+<a href="https://github.com/pablo7843/qriatura/releases/latest/download/QRiatura.apk"><img src=".github/download.png" width="260" alt="Descargar el APK para Android"></a>
 
 [![Flutter](https://img.shields.io/badge/Flutter-17122B?style=flat-square&labelColor=02569B&logo=flutter&logoColor=white)](https://flutter.dev/)
 ![Android 7 o superior](https://img.shields.io/badge/Android-7+_·_64_bits-17122B?style=flat-square&labelColor=45A049&logo=android&logoColor=white)
 ![Español e inglés](https://img.shields.io/badge/Español_·_English-7A4DFF?style=flat-square)
-[![tests](https://github.com/pablo7843/qr_shield/actions/workflows/tests.yml/badge.svg)](https://github.com/pablo7843/qr_shield/actions/workflows/tests.yml)
+[![tests](https://github.com/pablo7843/qriatura/actions/workflows/tests.yml/badge.svg)](https://github.com/pablo7843/qriatura/actions/workflows/tests.yml)
 
 </div>
 
